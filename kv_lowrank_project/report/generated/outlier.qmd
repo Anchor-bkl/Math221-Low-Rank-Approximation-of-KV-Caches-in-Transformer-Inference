@@ -1,0 +1,6 @@
+| Residual distribution | V relative Frobenius | Maximum row residual | Maximum output error |
+| --- | --- | --- | --- |
+| Diffuse | 0.012499 | 0.181032 | 0.0205209 |
+| Outlier | 0.012499 | 1 | 1 |
+
+: Constructed equal-energy value residuals at rank 16. Fixed K/Q expose an early-token worst case, not a typical-data claim. {#tbl-outlier}

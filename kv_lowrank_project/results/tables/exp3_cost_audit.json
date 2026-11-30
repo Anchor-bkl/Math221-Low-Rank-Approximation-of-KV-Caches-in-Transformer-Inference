@@ -1,0 +1,27 @@
+{
+  "artifact": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/data/extracted.pt",
+  "artifact_sha256": "3266619167f1158bc8065c309893b28a0df615140ca1194360c30cea9febc3da",
+  "torch_version": "2.1.0.post100",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "seed": 221,
+  "threads": 1,
+  "repeats": 15,
+  "warmups": 3,
+  "accuracy_sequences": 5,
+  "timing_sequences": 1,
+  "heads": [
+    "L0_H0",
+    "L0_H5",
+    "L11_H0",
+    "L11_H5"
+  ],
+  "accuracy_cases": 840,
+  "timing_case_stages": 852,
+  "maximum_per_step_tightness": 0.3668194115161896,
+  "bound_check": "Every evaluated time step must have actual/bound <= 1+1e-6.",
+  "timing_reduction": "Within-case median and IQR; figures and summary average per-case statistics.",
+  "memory_scope": "K+V coefficients and bases only; excludes model weights, inputs, Q, dense reconstruction and attention temporaries. The separately reported T*T score storage excludes softmax/mask/additional workspaces and is not a peak-memory measurement.",
+  "storage_dtype": "fp16 and fp32 are analytical byte conversions, not quantization experiments; accuracy and timings use artifact dtype.",
+  "a2_calibration": "One full right-singular basis per K/V/head, sliced for each rank; repeated calibration only for profiling. Shared across served sequences.",
+  "attention_implementation": "Reconstruct both dense caches then compute dense causal attention. No factorized kernel or speedup assumed."
+}

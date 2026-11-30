@@ -1,0 +1,8 @@
+| Head | K cumulative energy | V cumulative energy |
+| --- | --- | --- |
+| L0_H0 | 0.846963 | 0.797474 |
+| L0_H5 | 0.705026 | 0.757253 |
+| L11_H0 | 0.783918 | 0.803554 |
+| L11_H5 | 0.79524 | 0.619388 |
+
+: Rank-16 cumulative squared-singular-value energy, averaged over five test sequences at T = 512. These spectra are not computed at T = 256. {#tbl-spectra}

@@ -1,0 +1,10 @@
+| Method | Mode | Cases | Token steps | Mean tightness | Maximum tightness | Violations |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | K-only | 180 | 53,760 | 0.0116588 | 0.117272 | 0 |
+| A1 | V-only | 180 | 53,760 | 0.202896 | 1 | 0 |
+| A1 | both | 180 | 53,760 | 0.0179388 | 0.357993 | 0 |
+| A2 | K-only | 180 | 53,760 | 0.0111313 | 0.0908542 | 0 |
+| A2 | V-only | 180 | 53,760 | 0.209266 | 1 | 0 |
+| A2 | both | 180 | 53,760 | 0.0178588 | 0.366819 | 0 |
+
+: Complete float64 bound audit across all lengths and ranks: 322,560 token steps. Mean tightness equally weights each case’s token-mean actual/bound ratio (not all tokens globally); maximum is over every token. Zero divided by zero is defined as zero. {#tbl-bounds}

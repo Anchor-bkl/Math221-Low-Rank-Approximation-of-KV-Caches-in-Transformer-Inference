@@ -1,0 +1,17 @@
+| Artifact | Count | Interpretation |
+| --- | --- | --- |
+| exp1_synthetic_outlier_steps.csv | 512 | CSV rows (header excluded) |
+| exp1_synthetic_summary.csv | 42 | CSV rows (header excluded) |
+| exp2_gpt2_per_step_bounds.csv.gz | 322,560 | CSV rows (header excluded) |
+| exp2_gpt2_spectra.csv | 3,072 | CSV rows (header excluded) |
+| exp2_gpt2_summary.csv | 1,080 | CSV rows (header excluded) |
+| exp3_cost_accuracy_cases.csv | 840 | CSV rows (header excluded) |
+| exp3_cost_calibration_runtime.csv | 4 | CSV rows (header excluded) |
+| exp3_cost_runtime_cases.csv | 852 | CSV rows (header excluded) |
+| exp3_cost_summary.csv | 180 | CSV rows (header excluded) |
+| results/figures/*.png | 9 | Cached figure files |
+| data/extracted.pt | 2.67648e+07 | Bytes; hash verified |
+| results/run_manifest.json | 1 | Environment, source and artifact hashes |
+| results/pipeline_manifest.json | 1 | Completed cached-run phase log |
+
+: Cached artifact inventory. CSV row counts and SHA256 hashes are verified during report preparation, including the streamed compressed per-step table. {#tbl-artifacts}

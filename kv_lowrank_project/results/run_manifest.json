@@ -1,0 +1,580 @@
+{
+  "generated_at_utc": "2026-11-30T06:17:18.178602+00:00",
+  "local_calendar_date": "2026-11-30",
+  "local_timezone": "America/New_York",
+  "python": "3.11.3 (main, Apr 19 2023, 18:49:55) [Clang 14.0.6 ]",
+  "python_executable": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+  "platform": "macOS-15.5-arm64-arm-64bit",
+  "machine": "arm64",
+  "processor": "arm",
+  "logical_cpu_count": 8,
+  "packages": {
+    "numpy": "1.24.3",
+    "torch": "2.1.0.post100",
+    "transformers": "4.29.2",
+    "datasets": "2.12.0",
+    "matplotlib": "3.7.1",
+    "pandas": "1.5.3",
+    "pytest": "7.3.1",
+    "safetensors": "0.4.5",
+    "Pillow": "9.4.0"
+  },
+  "synthetic_settings": {
+    "seed": 221,
+    "threads": 1,
+    "dtype": "float64",
+    "device": "cpu",
+    "T": 256,
+    "d": 64,
+    "ranks": [
+      4,
+      8,
+      16,
+      32,
+      48
+    ],
+    "torch_version": "2.1.0.post100",
+    "spectra": {
+      "fast": "exp(-0.15*j)",
+      "slow": "j**(-0.7)",
+      "index_start": 1
+    },
+    "design": "Paired singular vectors across spectra; fixed queries across ranks; alignment sweep at rank 16.",
+    "outlier": "Equal-energy V residuals; fixed K/Q; constructed early-token worst case, not a typical-data claim."
+  },
+  "cost_settings": {
+    "artifact": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/data/extracted.pt",
+    "artifact_sha256": "3266619167f1158bc8065c309893b28a0df615140ca1194360c30cea9febc3da",
+    "torch_version": "2.1.0.post100",
+    "platform": "macOS-15.5-arm64-arm-64bit",
+    "seed": 221,
+    "threads": 1,
+    "repeats": 15,
+    "warmups": 3,
+    "accuracy_sequences": 5,
+    "timing_sequences": 1,
+    "heads": [
+      "L0_H0",
+      "L0_H5",
+      "L11_H0",
+      "L11_H5"
+    ],
+    "accuracy_cases": 840,
+    "timing_case_stages": 852,
+    "maximum_per_step_tightness": 0.3668194115161896,
+    "bound_check": "Every evaluated time step must have actual/bound <= 1+1e-6.",
+    "timing_reduction": "Within-case median and IQR; figures and summary average per-case statistics.",
+    "memory_scope": "K+V coefficients and bases only; excludes model weights, inputs, Q, dense reconstruction and attention temporaries. The separately reported T*T score storage excludes softmax/mask/additional workspaces and is not a peak-memory measurement.",
+    "storage_dtype": "fp16 and fp32 are analytical byte conversions, not quantization experiments; accuracy and timings use artifact dtype.",
+    "a2_calibration": "One full right-singular basis per K/V/head, sliced for each rank; repeated calibration only for profiling. Shared across served sequences.",
+    "attention_implementation": "Reconstruct both dense caches then compute dense causal attention. No factorized kernel or speedup assumed."
+  },
+  "extraction_metadata": {
+    "settings": {
+      "schema": 3,
+      "model_name": "gpt2",
+      "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "layers": [
+        0,
+        11
+      ],
+      "heads": [
+        0,
+        5
+      ],
+      "calibration_sequences": 12,
+      "test_sequences": 5,
+      "max_length": 512,
+      "seed": 221,
+      "text_source": "fallback",
+      "bundled_corpus_version": "7dc6a2b4135b3d2be924fced23f53b3b2922b76f801c22340162b435e82adbdf"
+    },
+    "cache_key": "ddc72526067ba061714f5a5b6a0669472c71a8b90811ce4ef35beb02f5924953",
+    "model_name": "gpt2",
+    "model_config": {
+      "vocab_size": 50257,
+      "n_positions": 1024,
+      "n_embd": 768,
+      "n_layer": 12,
+      "n_head": 12,
+      "n_inner": null,
+      "activation_function": "gelu_new",
+      "resid_pdrop": 0.1,
+      "embd_pdrop": 0.1,
+      "attn_pdrop": 0.1,
+      "layer_norm_epsilon": 1e-05,
+      "initializer_range": 0.02,
+      "summary_type": "cls_index",
+      "summary_use_proj": true,
+      "summary_activation": null,
+      "summary_first_dropout": 0.1,
+      "summary_proj_to_labels": true,
+      "scale_attn_weights": true,
+      "use_cache": true,
+      "scale_attn_by_inverse_layer_idx": false,
+      "reorder_and_upcast_attn": false,
+      "bos_token_id": 50256,
+      "eos_token_id": 50256,
+      "return_dict": true,
+      "output_hidden_states": false,
+      "output_attentions": false,
+      "torchscript": false,
+      "torch_dtype": null,
+      "use_bfloat16": false,
+      "tf_legacy_loss": false,
+      "pruned_heads": {},
+      "tie_word_embeddings": true,
+      "is_encoder_decoder": false,
+      "is_decoder": false,
+      "cross_attention_hidden_size": null,
+      "add_cross_attention": false,
+      "tie_encoder_decoder": false,
+      "max_length": 20,
+      "min_length": 0,
+      "do_sample": false,
+      "early_stopping": false,
+      "num_beams": 1,
+      "num_beam_groups": 1,
+      "diversity_penalty": 0.0,
+      "temperature": 1.0,
+      "top_k": 50,
+      "top_p": 1.0,
+      "typical_p": 1.0,
+      "repetition_penalty": 1.0,
+      "length_penalty": 1.0,
+      "no_repeat_ngram_size": 0,
+      "encoder_no_repeat_ngram_size": 0,
+      "bad_words_ids": null,
+      "num_return_sequences": 1,
+      "chunk_size_feed_forward": 0,
+      "output_scores": false,
+      "return_dict_in_generate": false,
+      "forced_bos_token_id": null,
+      "forced_eos_token_id": null,
+      "remove_invalid_values": false,
+      "exponential_decay_length_penalty": null,
+      "suppress_tokens": null,
+      "begin_suppress_tokens": null,
+      "architectures": [
+        "GPT2LMHeadModel"
+      ],
+      "finetuning_task": null,
+      "id2label": {
+        "0": "LABEL_0",
+        "1": "LABEL_1"
+      },
+      "label2id": {
+        "LABEL_0": 0,
+        "LABEL_1": 1
+      },
+      "tokenizer_class": null,
+      "prefix": null,
+      "pad_token_id": null,
+      "sep_token_id": null,
+      "decoder_start_token_id": null,
+      "task_specific_params": {
+        "text-generation": {
+          "do_sample": true,
+          "max_length": 50
+        }
+      },
+      "problem_type": null,
+      "_name_or_path": "gpt2",
+      "transformers_version": "4.29.2",
+      "model_type": "gpt2",
+      "n_ctx": 1024,
+      "_attn_implementation": "eager"
+    },
+    "model_weights_sha256": "6ccba75760d0e0a3fa32e80ff728cbc68e9c5ba9d2f388027698c63aa02c55d3",
+    "model_commit": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "head_dimension": 64,
+    "corpus": {
+      "corpus": "Pride and Prejudice (Jane Austen, public domain)",
+      "source": "https://raw.githubusercontent.com/GITenberg/Pride-and-Prejudice_1342/master/1342-0.txt",
+      "calibration_char_span": [
+        0,
+        80201
+      ],
+      "test_char_span": [
+        80201,
+        125000
+      ],
+      "corpus_sha256": "15c507fb34f1d7e676dd27b111fc0425eb153cc9d5b477a8cd367cba4ba34e15"
+    },
+    "calibration_sequences": [
+      {
+        "split": "calibration",
+        "token_start": 0,
+        "token_stop": 512,
+        "token_sha256": "1920722b53ec253b949dae48f5f2f247b9c50932876cb9f01f7c41224fc26a2f"
+      },
+      {
+        "split": "calibration",
+        "token_start": 512,
+        "token_stop": 1024,
+        "token_sha256": "aec5001099e5c4607a1f233278ba76e29d7e2a83f5f10cefaef7046a2b93f988"
+      },
+      {
+        "split": "calibration",
+        "token_start": 1024,
+        "token_stop": 1536,
+        "token_sha256": "d54854895d7f4a1c1580fe58f5a5d9c472d0a6782ee61d9094896165e46e4a40"
+      },
+      {
+        "split": "calibration",
+        "token_start": 1536,
+        "token_stop": 2048,
+        "token_sha256": "448a1f8468aca4532cc09b73ac5a0d5c96e7b79263a4e01682a056a4f47cd987"
+      },
+      {
+        "split": "calibration",
+        "token_start": 2048,
+        "token_stop": 2560,
+        "token_sha256": "cb8b8b27681d0a8000477915325cd36109d2aacb22fdf37cab2b3696e3754837"
+      },
+      {
+        "split": "calibration",
+        "token_start": 2560,
+        "token_stop": 3072,
+        "token_sha256": "a4851b1d7c2823c43e5c043e52f9fa2750b1a551e47d412ebb905d583c788a6b"
+      },
+      {
+        "split": "calibration",
+        "token_start": 3072,
+        "token_stop": 3584,
+        "token_sha256": "f2b7e1de6b746c831c501c6d180cdece68c4b4f4c5a7d05a1b6baded84206608"
+      },
+      {
+        "split": "calibration",
+        "token_start": 3584,
+        "token_stop": 4096,
+        "token_sha256": "90db025213cb6d8d26cfd1770172b5ff950fcc69cd8a22630774319a54cc1cd6"
+      },
+      {
+        "split": "calibration",
+        "token_start": 4096,
+        "token_stop": 4608,
+        "token_sha256": "f1b57ed692249d87c469a7c948149d9eff7fef1dda48ca5f922a0e4efc1e46b7"
+      },
+      {
+        "split": "calibration",
+        "token_start": 4608,
+        "token_stop": 5120,
+        "token_sha256": "37e008bf7538a3e343cf4239d38151fe8eea55cade3ad1b835636026c7f66dc0"
+      },
+      {
+        "split": "calibration",
+        "token_start": 5120,
+        "token_stop": 5632,
+        "token_sha256": "35a65c21e6a6cbc7ee6c9438f8e6c8831afcf1bfb33c6e117a6015a14b99c515"
+      },
+      {
+        "split": "calibration",
+        "token_start": 5632,
+        "token_stop": 6144,
+        "token_sha256": "1e8ff41d72944f0bd45e95e97149e059c6b28265c1b8617826fc45214ecd90ec"
+      }
+    ],
+    "test_sequences": [
+      {
+        "split": "test",
+        "token_start": 0,
+        "token_stop": 512,
+        "token_sha256": "148e94d804ea13c78a243867224c507b45760294874d2509b1b60fe215265362"
+      },
+      {
+        "split": "test",
+        "token_start": 512,
+        "token_stop": 1024,
+        "token_sha256": "7c07b034c86f572be9a108f52313f9173ef2f08097769ab10b83e24ebbaf4cee"
+      },
+      {
+        "split": "test",
+        "token_start": 1024,
+        "token_stop": 1536,
+        "token_sha256": "669e5d78c983b2adb7d1e02f49cca72bf1025fc65d5f21e5b178cdcf15202793"
+      },
+      {
+        "split": "test",
+        "token_start": 1536,
+        "token_stop": 2048,
+        "token_sha256": "c035e1c7a7cfa9ba4150926947a3a7c4aa4498b057d6c800fe560f2f1e0bf25f"
+      },
+      {
+        "split": "test",
+        "token_start": 2048,
+        "token_stop": 2560,
+        "token_sha256": "d61a4775a69433682041d06ce0f65e8b11b75d3b462a2bba4eca94dba7540f92"
+      }
+    ],
+    "disjoint_token_window_hashes": true,
+    "extraction": "forward hooks on transformer.h[layer].attn.c_attn exact QKV outputs",
+    "dtype": "float32",
+    "device": "cpu",
+    "eval_mode": true
+  },
+  "extracted_artifact": {
+    "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/data/extracted.pt",
+    "sha256": "3266619167f1158bc8065c309893b28a0df615140ca1194360c30cea9febc3da",
+    "bytes": 26764758
+  },
+  "test_result": {
+    "passed": 44,
+    "log": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/logs/04_sanity_after_extraction.log",
+    "log_sha256": "0cc1e873080bf22d16ee4a61973dc55afc43ec9b9e5905ad67e264176870577e",
+    "actual_log_text": "............................................                             [100%]\n=============================== warnings summary ===============================\ntests/test_sanity.py::test_cached_pretrained_gpt2_bound_and_exactness[A1]\n  /Users/xiaoxiaoyang/anaconda3/lib/python3.11/site-packages/torch/_utils.py:831: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()\n    return self.fget.__get__(instance, owner)()\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n44 passed, 1 warning in 1.82s\n"
+  },
+  "source_files": [
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/run_experiments.py",
+      "sha256": "09e6a31c2980c5332a84c734e5053134868d3eecd7012956c1cf65409a0eb665"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/__init__.py",
+      "sha256": "b85bbfb8c86b469b0e7a270265db401a21b5dccadee16b97dea7749309b0d055"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/algorithms.py",
+      "sha256": "a7ffb59324d8ef06e42176a8847507e186b66fa1bbc6057fd61b6258368a0126"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/attention.py",
+      "sha256": "0a6e29a788b8f5130a6306683f0a1475c425dfb224fafaa1ca80ace7a5e575b8"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/common.py",
+      "sha256": "6c244b1d93a8420912a728dd4c9b1b125ea729b6044cfc21ec6ef16ed43a013e"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/exp1_synthetic.py",
+      "sha256": "d944d56825938a5432382e8a22f9fb21a8164df1ee5b2cfe457b0bf8af0fb4a0"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/exp2_gpt2.py",
+      "sha256": "b5ed7fcdbfb7d8daf7361eac5723ebb184c490a7ddfd054c35e4675b4559af8e"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/exp3_cost.py",
+      "sha256": "00b693c627749b31d7dba672c0ec68c2abfbc1f7325db28a9095ef57eb6114fb"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/gpt2_extract.py",
+      "sha256": "a881fe06ce86db35a6a0eecb0c27ff5671b21190d99478634488adc207a5689d"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/src/report_results.py",
+      "sha256": "7488722c50970381889733379c761fede7e411cc5467666a6e25059ea85a5a91"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/tests/test_sanity.py",
+      "sha256": "385cd5f70d6ccb0e2d62fe963a7f7f266c0827a968e2fed2d05e4b178f7bb21f"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/RESULTS.md",
+      "bytes": 6645,
+      "sha256": "0ad9389a160ab2d4d4982a851f23bd4802e6f81136f65f48ef4866a7cf62c887"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig1a_synthetic_decay_vs_error.png",
+      "bytes": 423230,
+      "sha256": "b4bf18ab1d3876f9d9cca55736dd172dde75c47b3b66b6e7139b89a78c94e488"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig1b_synthetic_query_alignment.png",
+      "bytes": 438272,
+      "sha256": "b8e83bd19e0cace4068dd963da84700c13d04830dd0c1af2faac979aa202eec8"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig1c_synthetic_outlier_row.png",
+      "bytes": 254263,
+      "sha256": "6b78e9b3e4c06f51af50bd7d72a11f803ec0f96240016b6a4ad26efd03a82fd0"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2a_gpt2_kv_spectra.png",
+      "bytes": 717462,
+      "sha256": "6e4b1a178f8417741e4151042c05a588ec917227c7067a091cd6b0490a042481"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2b_gpt2_rank_vs_error.png",
+      "bytes": 1025600,
+      "sha256": "dd0afb388017e87f83ec5e5d5c1b93246e448e3f0e02af413a8b7391f8e3f0b1"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2c_gpt2_k_vs_v_sensitivity.png",
+      "bytes": 772473,
+      "sha256": "b2d1d20547380e4c1acd13271536bb7f04704dc19fe640a42d2b95d4c3aef03a"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2d_gpt2_bound_vs_actual.png",
+      "bytes": 1235652,
+      "sha256": "746e84080d4fab5bec84b048339bdfe3dccf8012449300a0ef4e0d0c513de5db"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig3a_accuracy_vs_memory.png",
+      "bytes": 367588,
+      "sha256": "5e243ab85a9f2ebc9a7bc5e3680199b40829fec4952380bc7a04615994359985"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig3b_cpu_runtime_breakdown.png",
+      "bytes": 299972,
+      "sha256": "cb5b6cbda9996d09c94dc11b6e2e5d9d300478c6033eb59947affed7648b3da4"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/key_findings.json",
+      "bytes": 9206,
+      "sha256": "ea3dbb1543960e1459adb636c8765a0673dd0b33a88f17fdc28a264c5148d377"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp1_synthetic_metadata.json",
+      "bytes": 509,
+      "sha256": "ea2aef3287d86e7819e64ae9dd2893aa5dab5821b2806f234f2a1f0d3df270e6"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp1_synthetic_outlier_steps.csv",
+      "bytes": 34173,
+      "sha256": "0c5812563ceaa28c550108589341e7703340657275b800f348ebfb6465d27341"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp1_synthetic_summary.csv",
+      "bytes": 13438,
+      "sha256": "018f6480d99187b035a7fa7ce920c7b339690bacf675deedf40ca498e42ae4f3"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp2_gpt2_per_step_bounds.csv.gz",
+      "bytes": 12168018,
+      "sha256": "74162fd7cd3e843fe6fb523230719c8fe6b91d6498180076c84b44e1e12fb6a7"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp2_gpt2_spectra.csv",
+      "bytes": 247354,
+      "sha256": "6e91ec4a1719a6d642a7b3048385c074eed46399e300f1080e516ffa9cb43f11"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp2_gpt2_summary.csv",
+      "bytes": 266530,
+      "sha256": "38d87194b97efb5af9062e2d40b7b7cb20558679eed05f3b4c897ad16514e692"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp3_cost_accuracy_cases.csv",
+      "bytes": 221387,
+      "sha256": "5e6708588915c987c615f77473245d9df7aa419902a99f9c81e8ac4e04e472a3"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp3_cost_audit.json",
+      "bytes": 1446,
+      "sha256": "46f1ef1ea6c5483c1e61d1231722701d2124e0289dec3fa833df9217c674ca42"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp3_cost_calibration_runtime.csv",
+      "bytes": 708,
+      "sha256": "07604639f15da10380a3c3f6d08382a7d9f1ed66fe9cab5da84f188d2ba1053e"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp3_cost_runtime_cases.csv",
+      "bytes": 133176,
+      "sha256": "32c543938a6f3ff5882dfbaecd75a477cdf445c978414af357cd2e25b2f2c658"
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/tables/exp3_cost_summary.csv",
+      "bytes": 159683,
+      "sha256": "0a9008fb76a73dcfb02010cfd969401b88ccc23bd0ff3bc0cd15dc893871f7bd"
+    }
+  ],
+  "table_row_counts": {
+    "exp1_synthetic_outlier_steps.csv": 512,
+    "exp1_synthetic_summary.csv": 42,
+    "exp2_gpt2_per_step_bounds.csv.gz": 322560,
+    "exp2_gpt2_spectra.csv": 3072,
+    "exp2_gpt2_summary.csv": 1080,
+    "exp3_cost_accuracy_cases.csv": 840,
+    "exp3_cost_calibration_runtime.csv": 4,
+    "exp3_cost_runtime_cases.csv": 852,
+    "exp3_cost_summary.csv": 180
+  },
+  "figures": [
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig1a_synthetic_decay_vs_error.png",
+      "width_pixels": 3034,
+      "height_pixels": 2134,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig1b_synthetic_query_alignment.png",
+      "width_pixels": 3334,
+      "height_pixels": 2284,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig1c_synthetic_outlier_row.png",
+      "width_pixels": 3334,
+      "height_pixels": 1234,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2a_gpt2_kv_spectra.png",
+      "width_pixels": 3334,
+      "height_pixels": 3394,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2b_gpt2_rank_vs_error.png",
+      "width_pixels": 4834,
+      "height_pixels": 3154,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2c_gpt2_k_vs_v_sensitivity.png",
+      "width_pixels": 3634,
+      "height_pixels": 2434,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig2d_gpt2_bound_vs_actual.png",
+      "width_pixels": 3334,
+      "height_pixels": 2614,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig3a_accuracy_vs_memory.png",
+      "width_pixels": 4227,
+      "height_pixels": 1296,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    },
+    {
+      "path": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/figures/fig3b_cpu_runtime_breakdown.png",
+      "width_pixels": 5187,
+      "height_pixels": 1393,
+      "dpi": [
+        299.9994,
+        299.9994
+      ]
+    }
+  ],
+  "manifest_notes": "Artifact hashes exclude this manifest, pipeline_manifest.json, and live runner logs. The completed test log is hashed separately. Existing pipeline_manifest.json is preserved."
+}

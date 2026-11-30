@@ -1,0 +1,6 @@
+| Method | K relative Frobenius | V relative Frobenius | Mean absolute output error | Mean relative output error |
+| --- | --- | --- | --- | --- |
+| A1 | 0.432486 | 0.472663 | 0.889762 | 0.440371 |
+| A2 | 0.50134 | 0.531192 | 1.05754 | 0.461313 |
+
+: T = 256, r = 16, both caches compressed. Equal weighting of 20 sequence/head cases; each case first averages over tokens. Error/bound evaluation uses float64. {#tbl-accuracy}

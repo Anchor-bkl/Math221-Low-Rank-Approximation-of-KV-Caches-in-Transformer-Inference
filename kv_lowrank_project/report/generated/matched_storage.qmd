@@ -1,0 +1,8 @@
+| Budget (%) | Method | Rank | Achieved storage (%) | Mean output error | Online total (ms) |
+| --- | --- | --- | --- | --- | --- |
+| 25 | A1 | 12 | 23.4375 | 0.985132 | 1.40789 |
+| 25 | A2 | 15 | 23.8037 | 1.06915 | 0.461542 |
+| 50 | A1 | 25 | 48.8281 | 0.692587 | 1.4396 |
+| 50 | A2 | 31 | 49.1943 | 0.731869 | 0.485177 |
+
+: Matched storage at T = 256, N = 16, fp32 accounting, using the largest feasible integer rank. Accuracy averages 20 cases; timing averages four case medians. Cost-study errors use float32. {#tbl-matched-storage}

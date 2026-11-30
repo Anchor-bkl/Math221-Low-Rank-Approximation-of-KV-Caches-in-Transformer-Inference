@@ -1,0 +1,23 @@
+{
+  "seed": 221,
+  "threads": 1,
+  "dtype": "float64",
+  "device": "cpu",
+  "T": 256,
+  "d": 64,
+  "ranks": [
+    4,
+    8,
+    16,
+    32,
+    48
+  ],
+  "torch_version": "2.1.0.post100",
+  "spectra": {
+    "fast": "exp(-0.15*j)",
+    "slow": "j**(-0.7)",
+    "index_start": 1
+  },
+  "design": "Paired singular vectors across spectra; fixed queries across ranks; alignment sweep at rank 16.",
+  "outlier": "Equal-energy V residuals; fixed K/Q; constructed early-token worst case, not a typical-data claim."
+}

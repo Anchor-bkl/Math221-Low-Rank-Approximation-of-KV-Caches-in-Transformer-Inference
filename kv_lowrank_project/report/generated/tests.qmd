@@ -1,0 +1,16 @@
+| Covered requirement | Test function |
+| --- | --- |
+| Full-rank exactness | `test_full_rank_exactness` |
+| Eckart–Young optimality and tail energy | `test_eckart_young_optimality_and_tail_energy` |
+| Bound validity across algorithms, ranks and modes | `test_bound_validity_and_tightness` |
+| Prefix maxima and reconstructed-value term | `test_bound_uses_prefix_maxima_and_correct_v` |
+| Causal mask and fixed-basis future independence | `test_causal_mask_and_fixed_basis_future_independence` |
+| Explicit prefix attention agreement | `test_attention_matches_explicit_prefix_definition` |
+| Honest zero-norm ratios | `test_zero_norm_metrics_are_honest` |
+| Invalid-rank rejection | `test_invalid_ranks_are_rejected` |
+| Wide-matrix thin SVD | `test_wide_matrix_thin_svd` |
+| Cached pretrained exactness and bounds | `test_cached_pretrained_gpt2_bound_and_exactness` |
+| Storage accounting and largest feasible budget rank | `test_storage_accounting_and_largest_budget_ranks` |
+| Disjoint pretrained split provenance | `test_cached_pretrained_split_provenance` |
+
+: Cached pytest evidence: 44 passed, 1 warning in 1.82 s, from logs/04_sanity_after_extraction.log. Parameterization produces 44 cases from these 12 test functions; report preparation does not rerun pytest. {#tbl-tests}

@@ -1,0 +1,10 @@
+| Served sequences N | Method | Coefficient entries | Basis entries / sequence | Total entries / sequence | Storage (%) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A1 | 8192 | 2048 | 10240 | 31.25 |
+| 1 | A2 | 8192 | 2048 | 10240 | 31.25 |
+| 16 | A1 | 8192 | 2048 | 10240 | 31.25 |
+| 16 | A2 | 8192 | 128 | 8320 | 25.3906 |
+| ∞ | A1 | 8192 | 2048 | 10240 | 31.25 |
+| ∞ | A2 | 8192 | 0 | 8192 | 25 |
+
+: Basis sharing at T = 256, r = 16. Counts include both K and V; the dense baseline contains 32,768 entries. A1 owns a basis per sequence; A2 amortizes a fixed calibration basis over N sequences. Infinity denotes the N → ∞ limit. {#tbl-sharing}

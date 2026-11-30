@@ -1,0 +1,803 @@
+---
+title: "Low-Rank Approximation of KV Caches in Transformer Inference"
+subtitle: "Accuracy–Memory Trade-offs · UCB Math 221 Final Project"
+author:
+  - name: Alex Soh
+  - name: Chenfei Peng
+  - name: Xiaoyang Xiao
+abstract: |
+  Key–value (KV) caches reduce repeated computation in autoregressive Transformers,
+  but their storage grows linearly with context length. We study two low-rank
+  approximations applied independently to keys and values: a per-sequence
+  truncated-SVD oracle (A1), and an offline calibrated basis reused on held-out
+  sequences (A2). Building on the project proposal, we connect the
+  Eckart–Young reconstruction theorem to a causal attention-output bound involving
+  prefix maximum row errors. Controlled synthetic experiments distinguish
+  singular-value decay, query alignment and residual concentration. Experiments
+  with pretrained GPT-2 small use disjoint calibration and test text and four
+  selected layer/head combinations. At sequence length 256 and rank 16, the
+  pooled mean absolute attention-output errors are {{< var a1_abs >}} for A1 and
+  {{< var a2_abs >}} for A2. With a basis shared across 16 sequences, their
+  persistent factor storage is {{< var a1_storage_pct >}}% and
+  {{< var a2_storage_pct >}}% of the dense cache, respectively. A CPU reference
+  implementation makes A2 cheaper than A1, but dense reconstruction prevents it
+  from improving on uncompressed attention in the reported representative case.
+  All {{< var tests_passed >}} sanity checks pass, and all
+  {{< var bound_steps >}} real-data prefix bounds hold numerically. The results
+  support a qualified accuracy–storage trade-off rather than an end-to-end
+  generation-speed or language-quality claim.
+---
+
+# Introduction and motivation {#sec-introduction}
+
+Autoregressive Transformers repeatedly attend to earlier tokens. Caching their
+keys and values avoids recomputing those projections during generation, while
+introducing a growing memory footprint. Scaled dot-product attention is the
+underlying operation [@vaswani2017]; GPT-2 provides a concrete pretrained causal
+Transformer for this study [@radford2019].
+
+For $L$ layers, batch size $B$, $H_{\mathrm{kv}}$ key/value heads, sequence length
+$T$, head dimension $d$, and $b$ bytes per stored scalar, the dense cache occupies
+approximately
+
+$$
+M_{\mathrm{KV}}=2LBH_{\mathrm{kv}}Tdb\quad\text{bytes}.
+$$ {#eq-full-memory}
+
+The factor of two counts both K and V. This expression excludes model weights,
+allocator metadata, attention workspaces and outputs. Low-rank structure offers
+a possible reduction: replacing a $T\times d$ matrix by factors of sizes
+$T\times r$ and $r\times d$ stores $r(T+d)$ scalars. The approximation saves
+entries only when
+
+$$
+r<\frac{Td}{T+d}.
+$$ {#eq-saving-condition}
+
+The project's preproposal established the application motivation and the
+connection between low-rank approximation and attention sensitivity [@proposal].
+This report develops those first two parts and completes the third part with
+implemented algorithms, numerical checks and three CPU experiments. We ask:
+
+1. How do spectral decay and spatial concentration of residuals influence
+   attention error beyond what Frobenius error reveals?
+2. How much accuracy is lost when an unseen sequence uses a shared calibrated
+   subspace instead of its own optimal SVD subspace?
+3. How do accuracy, persistent storage and CPU cost compare under both matched
+   rank and matched storage budgets?
+
+We measure the output of individual attention heads. We do not propagate
+compressed outputs through the remaining Transformer layers, measure
+perplexity, or benchmark incremental token-generation latency. These boundaries
+are essential when interpreting the numerical results.
+
+# Mathematical formulation and theoretical foundations {#sec-theory}
+
+## Causal attention and the approximation problem
+
+Consider one sequence and one attention head, with
+$Q,K,V\in\mathbb R^{T\times d}$. Write their rows as $q_t,k_t,v_t$ for
+$t=1,\ldots,T$. The output at step $t$ is
+
+$$
+p_t=\operatorname{softmax}\!\left(\frac{q_tK_{1:t}^{\mathsf T}}{\sqrt d}\right),
+\qquad
+o_t=p_tV_{1:t}.
+$$ {#eq-attention}
+
+Only rows $j\le t$ enter this computation. Let $\widetilde K,\widetilde V$ denote
+the compressed-and-reconstructed caches and define
+$\Delta K=K-\widetilde K$, $\Delta V=V-\widetilde V$. The approximate output
+$\widetilde o_t$ uses the same query and the same causal mask with these
+reconstructed caches. The original scaling remains $1/\sqrt d$, independent of
+the approximation rank.
+
+## Truncated SVD and Eckart–Young optimality
+
+For $X\in\{K,V\}$, let $p=\min(T,d)$ and take the thin SVD
+
+$$
+X=U\Sigma W^{\mathsf T},\qquad
+\sigma_1\ge\cdots\ge\sigma_p\ge0.
+$$
+
+The truncated approximation is
+
+$$
+X_r=U_r\Sigma_rW_r^{\mathsf T}.
+$$
+
+The Eckart–Young theorem states that $X_r$ minimizes Frobenius error over
+matrices of rank at most $r$ [@eckart1936], with
+
+$$
+\min_{\operatorname{rank}(Y)\le r}\|X-Y\|_F^2
+=\|X-X_r\|_F^2
+=\sum_{j=r+1}^{p}\sigma_j^2.
+$$ {#eq-eckart-young}
+
+Consequently, faster singular-value decay lowers the optimal reconstruction
+error at a given rank. However, this is a statement about matrix reconstruction:
+attention is nonlinear in K and linear in V only after its probabilities have
+been fixed. The theorem does not assert optimal attention-output error.
+
+For a fixed orthonormal basis $W_r$, the projection residual also has the useful
+identity
+
+$$
+\|X-XW_rW_r^{\mathsf T}\|_F^2
+=\|X\|_F^2-\|XW_r\|_F^2.
+$$ {#eq-projection-energy}
+
+The basis fitted on calibration data maximizes retained calibration energy;
+it need not maximize retained energy on a new sequence.
+
+## Error metrics and prefix quantities
+
+For each cache matrix, report
+
+$$
+E_F(X)=\frac{\|X-\widetilde X\|_F}{\|X\|_F},
+\qquad
+E_{\mathrm{row}}(X)=\max_{j\le T}\|X_j-\widetilde X_j\|_2.
+$$
+
+Define the prefix maximum residuals and approximate-value magnitude
+
+$$
+\epsilon_X(t)=\max_{j\le t}\|X_j-\widetilde X_j\|_2,
+\qquad
+\widetilde m_V(t)=\max_{j\le t}\|\widetilde V_j\|_2.
+$$
+
+The causal output errors are
+
+$$
+e_t=\|o_t-\widetilde o_t\|_2,
+\qquad
+e_t^{\mathrm{rel}}=\frac{e_t}{\|o_t\|_2}.
+$$
+
+Both mean and maximum over $t$ are retained. The reported relative mean is a
+mean of per-token ratios, not the ratio of two means. Small exact output norms
+can therefore make relative error large. For an exactly zero denominator, the
+implementation explicitly defines $0/0=0$ and a positive numerator divided by
+zero as $+\infty$; it does not silently add an epsilon. No nonfinite numerical
+metrics occur in the delivered experiment tables.
+
+## A softmax perturbation lemma
+
+For two vectors of logits $a,a'\in\mathbb R^t$,
+
+$$
+\|\operatorname{softmax}(a)-\operatorname{softmax}(a')\|_1
+\le\|a-a'\|_\infty.
+$$ {#eq-softmax-lipschitz}
+
+**Proof.** For a probability vector $p=\operatorname{softmax}(a)$, the Jacobian is
+$J=\operatorname{diag}(p)-pp^{\mathsf T}$. For any perturbation $h$, let
+$\mu=\sum_i p_i h_i$. Then
+
+$$
+\|Jh\|_1=\sum_i p_i|h_i-\mu|
+\le\left(\sum_i p_i(h_i-\mu)^2\right)^{1/2}
+\le\|h\|_\infty.
+$$
+
+The first inequality is Cauchy–Schwarz under the weights $p_i$; the second
+uses $\operatorname{Var}_p(h)\le\mathbb E_p[h^2]\le\|h\|_\infty^2$.
+Integrating the Jacobian along the line segment from $a$ to $a'$ proves
+@eq-softmax-lipschitz.
+
+## The causal attention-output bound
+
+**Proposition.** At every step $t$,
+
+$$
+e_t\le B_t
+:=\epsilon_V(t)+\frac{\|q_t\|_2}{\sqrt d}\epsilon_K(t)\widetilde m_V(t).
+$$ {#eq-attention-bound}
+
+**Proof.** Add and subtract $p_t\widetilde V_{1:t}$:
+
+$$
+o_t-\widetilde o_t
+=p_t\Delta V_{1:t}+(p_t-\widetilde p_t)\widetilde V_{1:t}.
+$$
+
+Because $p_t$ is a probability vector,
+$\|p_t\Delta V_{1:t}\|_2\le\epsilon_V(t)$. The other term satisfies
+
+$$
+\|(p_t-\widetilde p_t)\widetilde V_{1:t}\|_2
+\le\|p_t-\widetilde p_t\|_1\widetilde m_V(t).
+$$
+
+If $a=q_tK_{1:t}^{\mathsf T}/\sqrt d$ and
+$\widetilde a=q_t\widetilde K_{1:t}^{\mathsf T}/\sqrt d$, then
+
+$$
+\|a-\widetilde a\|_\infty
+=\max_{j\le t}\frac{|q_t\Delta k_j^{\mathsf T}|}{\sqrt d}
+\le\frac{\|q_t\|_2}{\sqrt d}\epsilon_K(t).
+$$
+
+Combining this with the softmax lemma gives @eq-attention-bound. The derivation
+uses the reconstructed values in $\widetilde m_V(t)$ and prefix, rather than
+full-sequence, maxima.
+
+The bound separates a direct value-residual term from a query-scaled key term.
+We report tightness $\tau_t=e_t/B_t$ using the same zero convention. This is an
+absolute output bound; it is not a language-quality bound. At the first token,
+V-only compression has $p_1=\widetilde p_1=(1)$, so $e_1=B_1$. The bound can
+therefore be exact even if its average behavior is conservative.
+
+## Why a small Frobenius residual is insufficient
+
+The inequalities
+
+$$
+\frac{\|\Delta X\|_F}{\sqrt T}
+\le\max_j\|\Delta X_j\|_2\le\|\Delta X\|_F
+$$
+
+allow residuals with the same global energy to have very different maximum
+row norms. Concentrating residual energy in an early row can strongly affect
+an early causal output, even when relative Frobenius error is small. The
+synthetic outlier test in @sec-synthetic tests precisely this distinction.
+
+# Algorithms and computational cost {#sec-algorithms}
+
+## A1: per-sequence truncated SVD
+
+For each K and V matrix, independently compute a thin SVD and retain rank $r$.
+Store $A_r=U_r\Sigma_r\in\mathbb R^{T\times r}$ and
+$W_r\in\mathbb R^{d\times r}$, reconstructing as $A_rW_r^{\mathsf T}$.
+
+```text
+Algorithm A1: sequence-specific SVD approximation
+Input: one complete cache matrix X, target rank r
+1. Compute U, sigma, W^T = thin_svd(X).
+2. Store A = U[:, :r] * sigma[:r] and W_r = W[:, :r].
+3. For evaluation, reconstruct X_hat = A @ W_r^T.
+Apply independently to K and V.
+```
+
+This method has the Frobenius guarantee in @eq-eckart-young. It also uses the
+complete sequence: modifying future rows can change its singular vectors and
+therefore its reconstructed earlier rows. A1 is a **retrospective oracle**, not
+an implemented causal-cache update rule. Causal masking of the subsequent
+attention operation does not remove that dependence.
+
+## A2: offline calibrated reusable basis
+
+For each selected layer/head and each of K and V, concatenate disjoint
+calibration sequences along the token axis and compute the top right singular
+vectors $W_r$ of $X_{\mathrm{cal}}$. Hold the basis fixed when processing unseen
+test sequences:
+
+$$
+Z=XW_r,\qquad \widetilde X=ZW_r^{\mathsf T}.
+$$ {#eq-a2}
+
+```text
+Algorithm A2: fixed calibrated subspace
+Offline, separately for every layer/head and K or V:
+1. Concatenate calibration sequences into X_cal.
+2. Compute the right singular basis and retain W_r.
+Online, for each unseen sequence:
+3. Project each new row: z_t = x_t @ W_r.
+4. Store coefficient rows Z and reference the shared W_r.
+5. For the reference evaluation, reconstruct X_hat = Z @ W_r^T.
+```
+
+The implementation uses uncentered matrices. Adding mean centering would
+change the approximation and require accounting for a stored mean vector.
+Calibration and test matrices are never concatenated together for fitting.
+Rank-specific bases are obtained by slicing the same calibrated SVD basis;
+compact packing happens before the timed projection.
+
+With fixed $W_r$, row $z_t$ depends only on $x_t$. Perturbing rows after $t$
+leaves the prefix coefficients and reconstructions unchanged. Together with
+causal masking, this gives A2 the prefix-independence property checked by the
+tests. The two K/V bases are fitted separately and need not span the same
+subspace.
+
+## Persistent storage and amortization
+
+For a single cache matrix and $N$ served sequences, dense storage per sequence
+is $Td$. A1 stores its own basis for every sequence; A2 shares the basis:
+
+$$
+\rho_{A1}=\frac{r(T+d)}{Td}=\frac rd+\frac rT,
+\qquad
+\rho_{A2}(N)=\frac{Tr+rd/N}{Td}=\frac rd+\frac r{NT}.
+$$ {#eq-storage-ratios}
+
+Both ratios apply unchanged to a K+V pair because numerator and denominator
+double. At $N=1$, the methods have equal storage for a matched rank. At
+$N\to\infty$, A2 approaches $r/d$. We report $N=1$, $N=16$ and this limiting
+case separately; the limit is not a finite deployment configuration.
+
+{{< include generated/sharing.qmd >}}
+
+At full rank $r=d$, reconstruction is exact up to arithmetic, but factor storage
+can exceed dense storage. Thus full-rank exactness is a correctness check,
+not a compression result.
+
+## Matched-rank and matched-budget comparisons
+
+Matched rank compares both methods at $r\in\{8,16,32\}$. For a target storage
+fraction $\gamma$, matched-budget comparisons choose the largest feasible
+integer ranks:
+
+$$
+r_{A1}=\left\lfloor\frac{\gamma Td}{T+d}\right\rfloor,
+\qquad
+r_{A2}(N)=\left\lfloor\frac{\gamma Td}{T+d/N}\right\rfloor,
+$$ {#eq-budget-ranks}
+
+clamped to valid ranks. We use $\gamma\in\{0.25,0.50\}$. Achieved storage can
+be below the budget, and two methods need not use identical entry counts
+because ranks are integers. Figures therefore plot achieved storage and retain
+the target budget separately in the CSV.
+
+## Arithmetic work and what is timed
+
+For $T\ge d$, a dense thin SVD costs on the order of $Td^2$ operations, whereas
+projection and reconstruction each cost on the order of $Tdr$. A2 moves its
+SVD work to a calibration matrix with $T_{\mathrm{cal}}$ rows. The reference
+all-prefix attention still forms a dense $T\times T$ score matrix and costs on
+the order of $T^2d$; rank reduction does not change that implementation.
+
+We therefore time SVD/projection, reconstruction, dense attention and the
+complete online pipeline separately. Full pipeline time includes compression
+and materialized reconstruction. One-time A2 calibration is reported
+separately, and its per-sequence amortized cost is $C_{\mathrm{cal}}/N$.
+The sum of medians of separate stages need not equal the median of their
+combined execution.
+
+# Code implementation and validation {#sec-implementation}
+
+## Modular organization
+
+The codebase separates mathematical kernels from data extraction, experiments
+and reporting:
+
+| Module | Responsibility |
+|:--|:--|
+| `src/attention.py` | Causal attention, residual/output metrics, prefix bound |
+| `src/algorithms.py` | Factor representation, A1, calibration SVD and A2 projection |
+| `src/gpt2_extract.py` | Pretrained Q/K/V hooks, disjoint text windows, cache provenance |
+| `src/exp1_synthetic.py` | Controlled spectra, query alignment and outlier test |
+| `src/exp2_gpt2.py` | Held-out spectra, all modes, error tables and prefix-bound audit |
+| `src/exp3_cost.py` | Storage accounting, budget ranks and CPU stage profiling |
+| `src/common.py` | Seeds, CPU threads, plot style and output directories |
+| `tests/test_sanity.py` | Mathematical, causality, storage and provenance tests |
+| `run_experiments.py` | Ordered subprocess pipeline with logs and failure handling |
+| `report/prepare_report.py` | Audited table and code-excerpt generation for this report |
+
+: Software components used by the experiments and this report. {#tbl-modules}
+
+The `Factorization` object stores `coefficients` with shape $T\times r$ and a
+column-oriented `basis` with shape $d\times r$. Its reconstruction is
+`coefficients @ basis.T`. A2 reuses the basis object; per-sequence storage is
+its coefficient matrix. The explicit code excerpts in @sec-code-excerpts are
+generated from the actual source functions rather than independently rewritten
+versions.
+
+## Causal masking and numerical precision
+
+The attention implementation computes `Q @ K.T / sqrt(d)`, replaces the strict
+upper triangle by negative infinity, applies row-wise softmax and multiplies
+by V. Prefix residual bounds use cumulative maxima of row norms. This matches
+the one-based prefix definitions in @sec-theory with zero-based array indices.
+
+Synthetic computations use float64. GPT-2 extraction runs in float32; Experiment
+2 converts the extracted activations to float64 before SVD and error evaluation
+to test the mathematical bound accurately. Experiment 3 instead evaluates and
+profiles the float32 path. Its small arithmetic differences from Experiment 2
+are expected and labelled. fp16 byte counts are analytical storage conversions,
+not fp16 accuracy experiments.
+
+## Mathematical and data-integrity tests
+
+The delivered post-extraction test run has **{{< var tests_passed >}} passed
+cases**, including tests that load real pretrained tensors. Full rank must
+give Frobenius and output errors below $10^{-5}$; A1 must satisfy
+Eckart–Young optimality and the tail-energy identity; every tested bound must
+hold; and changing future rows must preserve earlier exact and fixed-basis A2
+outputs. Extra tests check budget rounding and disjoint source provenance.
+
+{{< include generated/tests.qmd >}}
+
+Before real data have been extracted, the pretrained-data tests are explicitly
+skipped; the reproduction pipeline runs the suite again after extraction.
+Experiment 2 also audits the bound over its complete grid, not just the smaller
+unit-test sample. Report preparation reads the completed pytest log and verifies
+the existing artifact hashes; it does not claim to have rerun tests or timing.
+
+# Experimental design and data provenance {#sec-setup}
+
+{{< include generated/setup.qmd >}}
+
+The real model is GPT-2 small: 12 layers, 12 heads per layer, hidden dimension
+768 and head dimension 64. The checkpoint is pinned to revision
+`{{< var model_revision >}}` [@gpt2checkpoint]. Layers 0 and 11 and heads 0 and 5
+give four selected layer/head pairs, contrasting early and late processing
+without profiling the entire model.
+
+The delivered run uses a bundled public-domain excerpt from Jane Austen's
+*Pride and Prejudice* [@austen1813]. Its calibration and held-out test source
+regions are disjoint; token windows within each region do not overlap.
+There are {{< var calibration_sequences >}} calibration sequences and
+{{< var test_sequences >}} test sequences, each 512 tokens. The calibration
+matrix for each head therefore contains {{< var calibration_tokens >}} rows.
+The software additionally supports WikiText, but these results are from the
+explicit fallback corpus, not from WikiText.
+
+Extraction loads the pretrained model in evaluation mode on CPU with gradients
+disabled. Hooks on `transformer.h[layer].attn.c_attn` capture the concatenated
+Q/K/V projection output. This module receives `ln_1(hidden_states)` inside the
+real Transformer. Splitting its last dimension and selecting the same 64-wide
+head slice produces the matching Q, K and V matrices. Earlier layers and the
+learned absolute positional embeddings are those of the real checkpoint.
+
+Test lengths 128 and 256 are prefixes of each corresponding 512-token test
+sequence. GPT-2's causal computation makes those earlier activations independent
+of later tokens; the length cases are nevertheless nested, not independent
+text samples. Positions restart for each extracted sequence. Calibration and
+held-out windows are disjoint even though common words and phrases naturally
+occur in both regions of the same novel.
+
+The reusable artifact `data/extracted.pt` records the settings, model revision,
+weight hash, text source spans and token-window hashes. Settings-specific
+cache files prevent silent reuse across different extraction settings. Download,
+tokenization and extraction are excluded from the attention microbenchmarks.
+
+# Experiment 1: controlled synthetic matrices {#sec-synthetic}
+
+## Construction and controlled comparisons
+
+Set $T=256$, $d=64$, seed 221 and $r\in\{4,8,16,32,48\}$. QR factorizations of
+Gaussian matrices provide orthonormal left and right singular vectors, and
+we form matrices with either
+
+$$
+\sigma_j=\exp(-0.15j)\quad\text{or}\quad\sigma_j=j^{-0.7},
+\qquad j=1,\ldots,64.
+$$
+
+The decay comparison uses paired singular vectors and the same isotropic
+query matrix across ranks. Query rows have norm 8. The separate alignment
+study fixes $r=16$ and places query directions in the top key subspace, its
+tail subspace, or isotropic directions; query-norm multipliers are
+$0.25,1,4,16,64$. These controls prevent a changing rank from also changing
+the query distribution.
+
+![Synthetic decay study. With fixed isotropic queries and both caches compressed by A1, compare relative Frobenius error, maximum row error, mean absolute attention error and the theoretical bound as rank changes.](../results/figures/fig1a_synthetic_decay_vs_error.png){#fig-synthetic-decay width=100%}
+
+{{< include generated/synthetic.qmd >}}
+
+Fast decay produces substantially lower reconstruction and attention errors at
+rank 16. However, the bound is much larger than the average error: a worst-row
+certificate need not closely predict typical weighted attention residuals.
+
+## Query alignment and norm
+
+![Query alignment and norm sweep at fixed rank 16. The comparison varies query direction and norm while retaining the same underlying key/value matrices.](../results/figures/fig1b_synthetic_query_alignment.png){#fig-query-alignment width=100%}
+
+The key-residual term of @eq-attention-bound grows linearly with query norm.
+The actual error need not grow linearly, because softmax can concentrate or
+saturate and the direction of each logit perturbation matters. If a query is
+exactly in the retained right-singular subspace of K, then
+$q_t(K-K_r)^{\mathsf T}=0$ and key truncation alone leaves its probabilities
+unchanged. The experiment compresses V as well, so top-subspace queries can
+still have value-induced output error. The observed top/tail comparison should
+not be interpreted as a universal ordering of total attention error.
+
+## Equal-energy outlier rows
+
+The outlier comparison keeps the discarded value singular value equal to 1
+and the 16 retained singular values equal to 20. Relative Frobenius error is
+$1/\sqrt{16\cdot20^2+1}\approx0.012499$ in both cases, but the discarded energy
+is either distributed across rows or concentrated in the first row. K and Q
+are held fixed and only V is approximated in this comparison.
+
+{{< include generated/outlier.qmd >}}
+
+![Equal-energy residuals with different row concentration. The outlier is deliberately placed at the first causal position, where no probability averaging can dilute it.](../results/figures/fig1c_synthetic_outlier_row.png){#fig-outlier width=100%}
+
+The concentrated residual increases the maximum output error by a factor of
+approximately **{{< var outlier_amplification >}}** while leaving relative
+Frobenius error unchanged. This is an engineered early-token worst case, not
+evidence that such outliers are common in natural text. It demonstrates the
+structural reason for the maximum-row terms in the bound.
+
+# Experiment 2: pretrained GPT-2 caches {#sec-real}
+
+## Spectra and retained energy
+
+For each selected layer/head and each held-out sequence, compute uncentered
+singular values separately for K and V. We plot $\sigma_j/\sigma_1$ and the
+cumulative energy $\sum_{j\le r}\sigma_j^2/\sum_j\sigma_j^2$. The plot averages
+these per-sequence quantities; it is not the spectrum of a test-concatenated
+matrix used to fit A2.
+
+![GPT-2 K/V spectra and cumulative energy for the four selected heads. Each curve averages the five held-out 512-token sequences; head indices are zero-based.](../results/figures/fig2a_gpt2_kv_spectra.png){#fig-gpt2-spectra width=100%}
+
+{{< include generated/spectra.qmd >}}
+
+Spectral compressibility depends on the particular head and cache type. In
+L11/H5, K retains markedly more energy than V at rank 16; the ordering reverses
+in L0/H5 and L11/H0. There is no uniform conclusion that keys or values always
+have faster spectral decay. Retained energy also describes reconstruction, not
+the downstream sensitivity of the attention operator.
+
+## Rank, reconstruction error and output error
+
+The evaluation grid has {{< var exp2_cases >}} cases:
+5 sequences, 4 heads, 3 lengths, 3 ranks, 2 algorithms and 3 compression modes.
+K-only retains V exactly; V-only retains K exactly; both compresses K and V
+independently. A1 is fitted to each evaluated test prefix, whereas each A2 basis
+is fitted exclusively to the matching calibration head and cache type.
+
+![Rank versus reconstruction and attention error at T=256 with both caches compressed. Curves average held-out sequences within each selected head.](../results/figures/fig2b_gpt2_rank_vs_error.png){#fig-gpt2-rank width=100%}
+
+{{< include generated/accuracy.qmd >}}
+
+At $T=256,r=16$, A2's pooled mean absolute output error is
+**{{< var a2_gap_pct >}}%** above A1's. This is consistent with the price of
+using a reusable subspace, but Frobenius optimality alone cannot establish this
+attention-error ordering. The per-head table exposes an important exception:
+L11/H5 has lower attention error with A2 even though its reconstruction remains
+less Frobenius-optimal.
+
+{{< include generated/head_gaps.qmd >}}
+
+The reported mean relative output errors are substantial. Reducing cache
+storage to roughly one quarter of dense entries should not be described as
+preserving exact head outputs, and no inference about acceptable language-model
+quality follows without an end-to-end evaluation.
+
+## Key-only versus value-only sensitivity
+
+![Sensitivity to compressing K only, V only or both. Solid and dashed curves distinguish A1 and A2; colors distinguish the compression mode.](../results/figures/fig2c_gpt2_k_vs_v_sensitivity.png){#fig-kv-sensitivity width=100%}
+
+{{< include generated/sensitivity.qmd >}}
+
+There is no single K-versus-V sensitivity ordering shared by both algorithms
+in the pooled representative case. Under A1, K-only error exceeds V-only
+error; under A2, V-only error exceeds K-only error. The basis mismatch on the
+held-out data and the nonlinear probability response matter alongside spectra.
+Compressing both caches compounds the two mechanisms, but their error vectors
+can also partially cancel, so the errors are not generally additive.
+
+## Bound validity and tightness
+
+![Measured causal output errors versus theoretical bounds for GPT-2. Every point shown is from both-cache compression at T=256; all lengths and modes are audited in the saved per-step table.](../results/figures/fig2d_gpt2_bound_vs_actual.png){#fig-gpt2-bound width=100%}
+
+{{< include generated/bounds.qmd >}}
+
+Across **{{< var bound_steps >}}** real-data time steps, there are
+**{{< var bound_violations >}}** violations. The token-weighted mean tightness is
+**{{< var tightness_mean_global >}}**, whereas averaging each case's token mean
+equally gives **{{< var tightness_mean_case >}}**. These differ because cases
+have lengths 128, 256 and 512. Both are means of actual/bound ratios, not the
+ratio of mean error to mean bound.
+
+The maximum tightness is **{{< var tightness_max >}}**. V-only compression at
+the first position accounts for exact cases, as predicted in @sec-theory.
+K-only and both-cache bounds are usually more conservative because the proof
+uses several worst-case inequalities and ignores cancellation and the actual
+attention weights. Successful validation supports the implementation and the
+derived inequality, rather than establishing that the bound is a precise
+estimator of typical error.
+
+# Experiment 3: storage, accuracy and CPU runtime {#sec-cost}
+
+## Profiling protocol and storage scope
+
+Use `time.perf_counter()` with 3 warm-up calls and 15 measured calls for every
+operation on one CPU thread. Within each case, retain median, Q1, Q3 and IQR.
+Accuracy uses all five held-out sequences and four heads. Timing uses the first
+held-out sequence at each of the four heads; tables summarize the mean of the
+four per-case medians and the mean of their IQRs. These IQRs describe repeated
+timing variation, not a confidence interval across independent text examples.
+
+Both methods use compact rank-specific factor layouts in the profiled stages.
+The full online pipeline is measured independently of its component stages.
+Offline calibration, extraction, disk I/O and plotting do not enter online
+timing. Calibration itself is profiled separately, with mean cost
+**{{< var offline_calibration_ms >}} ms** for the K+V pair per selected head.
+
+All storage figures count persistent K/V coefficients and basis entries,
+including A2's shared-basis overhead. They exclude model weights, tensor
+metadata, SVD workspaces, reconstructed dense matrices, outputs and the
+$T\times T$ attention-score array. They therefore do not measure peak resident
+memory. fp16 and fp32 rows convert the same entry counts into bytes without
+running quantized arithmetic.
+
+## Matched rank
+
+{{< include generated/runtime.qmd >}}
+
+For $T=256,r=16,N=16$, the factors use
+**{{< var a1_storage_pct >}}%** of dense cache storage under A1 and
+**{{< var a2_storage_pct >}}%** under A2. Online compression is approximately
+**{{< var projection_speed_ratio >}} times** cheaper for A2 than A1 in the
+representative profile. The complete A1 online pipeline is
+**{{< var online_a1_over_a2 >}} times** the A2 pipeline.
+
+However, A2's **{{< var a2_online_ms >}} ms** complete pipeline remains
+**{{< var a2_vs_baseline_pct >}}%** slower than the
+**{{< var baseline_ms >}} ms** uncompressed attention baseline in this case.
+The measured reduction in compression cost does not establish an attention
+speedup. Amortizing calibration over only a small number of sequences further
+increases A2's total cost; the full CSV includes that finite-$N$ accounting.
+
+![CPU wall-clock breakdown across lengths and ranks, plus separately scaled offline calibration. Bars sum separately timed stage medians; black points show independently measured complete pipelines.](../results/figures/fig3b_cpu_runtime_breakdown.png){#fig-runtime width=100%}
+
+## Matched storage budget
+
+![Accuracy versus achieved persistent-cache storage at T=256. Shared-basis overhead is shown separately for N=1, N=16 and the infinite-amortization limit. Dotted vertical lines mark the 25% and 50% budgets.](../results/figures/fig3a_accuracy_vs_memory.png){#fig-storage width=100%}
+
+{{< include generated/matched_storage.qmd >}}
+
+A shared basis admits larger A2 ranks under the same budget: at $N=16$, the
+25% budget allows A1 rank 12 and A2 rank 15, while the 50% budget allows A1 rank
+25 and A2 rank 31. These additional dimensions reduce the A2 accuracy gap
+relative to a matched-rank comparison, but do not reverse the pooled output
+error ordering in the reported representative cases. A2 remains cheaper online
+than the per-sequence SVD oracle.
+
+The complete cost study contains {{< var exp3_cases >}} accuracy cases,
+{{< var exp3_summary_cases >}} storage-summary rows and separate per-stage
+runtime records. At $N=1$, the storage advantage from basis sharing disappears;
+the distinction is then calibration reuse and online projection cost.
+
+# Discussion {#sec-discussion}
+
+The experiments support three connected conclusions. First, low-rank
+reconstruction is genuinely controlled by spectral decay, but attention
+accuracy also depends on where residuals occur and how queries weight them.
+The equal-energy outlier test makes that distinction concrete. Second, a
+calibration basis trades per-sequence reconstruction optimality for reusable
+coordinates. Its pooled attention error is higher in the representative case,
+yet an individual head can perform better because the Frobenius objective does
+not match the attention-output objective. Third, persistent-factor storage can
+be reduced while the practical compute benefit depends on the attention
+implementation and basis amortization.
+
+The proposed bound is informative as a certificate and as a guide to relevant
+quantities: row residuals, query norms and approximate-value magnitudes. Its
+conservatism is also interpretable. Replacing probability-weighted errors by
+maximum-row norms and applying a global softmax inequality discards much of
+the structure that controls typical errors. A reconstruction criterion based
+only on total discarded energy cannot capture those distinctions.
+
+This study does not identify a universally optimal rank or a universal K/V
+compression ordering. A practical policy could select ranks by layer, head,
+cache type and budget, using held-out attention sensitivity in addition to
+spectral energy. Such a policy would require a new calibration/validation
+design rather than choosing ranks retrospectively from the present test set.
+
+## Limitations and future work
+
+The text sample is small and comes from one novel; disjoint source regions
+do not establish cross-domain generalization. Only four of GPT-2's 144
+layer/head pairs are evaluated. Nested length prefixes and contiguous source
+windows are correlated observations. Timings cover one test sequence per
+head on one CPU platform and are sensitive to scheduling and thermal state.
+No confidence intervals for broad population claims are estimated.
+
+The model uses learned absolute positional embeddings, and tested lengths do
+not exceed 512. The results should not be transferred directly to RoPE-based
+models or much longer contexts. A1 is an oracle and would require a separate
+incremental update design for online use. No perplexity, downstream task score,
+generated-text quality, full-model deployment memory or generation throughput
+was measured.
+
+A natural computational extension is to avoid materializing the caches.
+Given $\widetilde K=Z_KW_K^{\mathsf T}$ and
+$\widetilde V=Z_VW_V^{\mathsf T}$, an equivalent attention computation would use
+
+$$
+\widetilde P
+=\operatorname{softmax}_{\mathrm{causal}}
+\left(\frac{(QW_K)Z_K^{\mathsf T}}{\sqrt d}\right),
+\qquad
+\widetilde O=(\widetilde PZ_V)W_V^{\mathsf T}.
+$$ {#eq-factorized-future}
+
+This is an algebraic future extension, not the kernel timed in this project.
+It suggests work scaling with $T^2r+Tdr$ while retaining the $T^2$ probability
+array in a straightforward implementation. Real speed and memory behavior
+would still have to be measured. Other extensions include randomized or
+incremental SVD, attention-weighted fitting, multiple-domain calibration and
+end-to-end language-model evaluation.
+
+# Reproducibility and artifact access {#sec-reproduction}
+
+From the `kv_lowrank_project` root, the current machine can reproduce all
+experiments with:
+
+```bash
+source .venv/bin/activate
+python run_experiments.py --offline
+```
+
+For a clean environment, use Python 3.11, create a virtual environment and
+install `requirements-tested.txt`. Omit `--offline` for a first run that needs
+the approximately 550 MB pretrained model download. The built-in text corpus
+does not require a dataset download. The runner performs tests, the synthetic
+study, GPT-2 evaluation, post-extraction tests, the cost study and numerical
+reporting in that order; a nonzero return code stops later stages. The completed
+cached-data run recorded **{{< var cache_runtime_seconds >}} seconds** on this
+machine, which excludes the earlier download and extraction and is not a
+portable runtime guarantee.
+
+To rebuild this document from the saved numerical artifacts without rerunning
+model extraction or CPU timing:
+
+```bash
+python report/prepare_report.py
+quarto render report --to html
+quarto render report --to pdf
+```
+
+The Quarto project also runs `prepare_report.py` automatically before render.
+It uses Python's standard library, derives tables and headline values from the
+CSV/JSON files, checks artifact hashes and extracts code from the actual source.
+The outputs are `report/_output/report.html` and `report/_output/report.pdf`.
+HTML embeds its images and styles and uses browser-native MathML for offline
+mathematics. PDF requires a working TeX distribution. Rendering the report
+reads stored results and does not rerun the experiments.
+
+{{< include generated/environment.qmd >}}
+
+{{< include generated/inventory.qmd >}}
+
+`README.md` provides the complete numbered setup and reproduction procedure.
+`results/RESULTS.md` provides a compact numerical summary and absolute paths to
+all figures. The two figures intended for the Progress Report are
+`results/figures/fig2a_gpt2_kv_spectra.png` and
+`results/figures/fig2b_gpt2_rank_vs_error.png`.
+
+The run and pipeline manifests retain the original experiment evidence.
+`report/generated/report_inputs.json` additionally records the input and
+generated-table hashes used for this document. Code changes require rerunning
+the appropriate tests and experiments before reporting changed scientific
+results; rebuilding this document alone is not such a rerun.
+
+# Conclusions {#sec-conclusions}
+
+Truncated SVD gives a rigorous best-rank reconstruction baseline, while a
+calibrated basis offers a simple causal projection rule and shared storage.
+The synthetic results demonstrate why Frobenius energy alone cannot predict
+local attention error. Real GPT-2 heads exhibit heterogeneous K/V spectra and
+attention sensitivity, and the derived prefix bound is numerically valid but
+usually conservative. Basis reuse reduces online compression work and improves
+amortized storage, with a measurable accuracy cost in the pooled results.
+The reference implementation establishes these numerical-linear-algebra
+trade-offs; a production benefit would require factorized attention kernels and
+an end-to-end quality evaluation.
+
+# Appendix: source-derived implementation excerpts {#sec-code-excerpts}
+
+The following excerpts are copied automatically from the implemented functions
+by abstract-syntax-tree source locations. They omit surrounding imports and
+validation helpers for readability; the full modules remain authoritative.
+
+## Causal attention and the prefix bound
+
+{{< include generated/implementation_attention.qmd >}}
+
+## SVD compression and calibrated projection
+
+{{< include generated/implementation_algorithms.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::

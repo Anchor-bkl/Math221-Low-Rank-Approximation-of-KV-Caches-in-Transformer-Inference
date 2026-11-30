@@ -1,0 +1,34 @@
+{
+  "validation": {
+    "pdf_pages": 24,
+    "embedded_figure_images": 9,
+    "rendered_tables": 15,
+    "bibliography_entries": 6,
+    "mathml_expressions": 119,
+    "unresolved_cross_references": 0,
+    "unresolved_shortcodes": false,
+    "external_image_dependencies": 0,
+    "external_script_dependencies": 0
+  },
+  "sources": {
+    "report/report.qmd": "3bfa68701cc91acacc0dac0ee0ee72f776634be889f8a547e1aa39614a213172",
+    "report/_quarto.yml": "a07552462304de99a9c240fbd2a4b44a49e7055598b246596b2f3eebb759eb6e",
+    "report/_variables.yml": "802d89c7aa3a81c0fa3c4b13624eb85c6f802e502ad969961df7073b40453a33",
+    "report/references.bib": "a841300ee98f3b482f6fa695d57fd4627e5ceccbc2ce11792909eb9c017e540b",
+    "report/styles.css": "33bd77a78c5d5ca5332266efe90f582d6031727b94d268ee13955e4649b6bfee",
+    "report/keep-tables.lua": "c9d4c5c55dc6b7937c283d045300da8ea7cd02bad04d9932da37e2bc82a9dd91",
+    "report/prepare_report.py": "826c8cab60c2a9e3e3f1cc7ae4fc80ce881b369ed094a04704e4f7aef5a1a6b4",
+    "report/generated/report_inputs.json": "8417050441ee4af7a62667ac67a09f896599694943141a750c959e3988ad274a"
+  },
+  "outputs": {
+    "report/_output/report.html": {
+      "bytes": 9436011,
+      "sha256": "2665264fd0bf1d7fda8d6891367d68be999bc858aa2ec3b79176a25de60d4fda"
+    },
+    "report/_output/report.pdf": {
+      "bytes": 4399428,
+      "sha256": "e54dcf851e0b3e7da54ca677ba1a2e14cd65b3701d009ad98e5f780082bb695d"
+    }
+  },
+  "scope": "Rendered-document checks against saved experiment artifacts; experiments and pytest were not rerun during report authoring."
+}

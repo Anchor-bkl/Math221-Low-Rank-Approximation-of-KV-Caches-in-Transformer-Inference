@@ -1,0 +1,6 @@
+| Spectrum | K relative Frobenius | V relative Frobenius | Mean output error | Maximum output error |
+| --- | --- | --- | --- | --- |
+| Fast | 0.0907179 | 0.0907179 | 0.00112663 | 0.0134956 |
+| Slow | 0.360561 | 0.360561 | 0.00447751 | 0.0446787 |
+
+: Synthetic rank-16 decay comparison; paired singular vectors and fixed queries isolate spectral decay. {#tbl-synthetic}

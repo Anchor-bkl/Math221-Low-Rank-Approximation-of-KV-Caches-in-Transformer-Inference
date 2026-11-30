@@ -1,0 +1,10 @@
+| Method | Compressed cache | Mean absolute output error | Mean relative output error |
+| --- | --- | --- | --- |
+| A1 | K-only | 0.675969 | 0.33571 |
+| A1 | V-only | 0.606007 | 0.306509 |
+| A1 | both | 0.889762 | 0.440371 |
+| A2 | K-only | 0.701462 | 0.326093 |
+| A2 | V-only | 0.838125 | 0.367629 |
+| A2 | both | 1.05754 | 0.461313 |
+
+: K-only, V-only, and joint compression at T = 256, r = 16; equal weighting of 20 sequence/head cases per row. {#tbl-sensitivity}

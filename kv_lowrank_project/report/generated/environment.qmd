@@ -1,0 +1,20 @@
+| Component | Recorded value |
+| --- | --- |
+| Python (experiment environment) | 3.11.3 (main, Apr 19 2023, 18:49:55) [Clang 14.0.6 ] |
+| Platform | macOS-15.5-arm64-arm-64bit |
+| Machine / logical CPUs | arm64 / 8 |
+| numpy | 1.24.3 |
+| torch | 2.1.0.post100 |
+| transformers | 4.29.2 |
+| datasets | 2.12.0 |
+| matplotlib | 3.7.1 |
+| pandas | 1.5.3 |
+| pytest | 7.3.1 |
+| safetensors | 0.4.5 |
+| Pillow | 9.4.0 |
+| CPU threads | 1 |
+| Seed | 221 |
+| Cached pipeline wall time (s) | 39.2218 |
+| Cached run generated at UTC | 2026-11-30T06:17:18.178602+00:00 |
+
+: Exact cached experiment environment from run_manifest.json; report generation uses only the Python standard library and may run under a different interpreter. {#tbl-environment}

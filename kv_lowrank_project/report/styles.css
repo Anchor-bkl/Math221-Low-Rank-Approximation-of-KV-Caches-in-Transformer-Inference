@@ -1,0 +1,19 @@
+:root { --report-accent: #14577a; }
+body { color: #202730; font-size: 1rem; line-height: 1.65; }
+main.content { max-width: 1100px; }
+h1, h2, h3 { color: #203c51; }
+h1.title { line-height: 1.18; }
+.subtitle { color: #506476; }
+.quarto-title-meta { border-bottom: 1px solid #dce5eb; padding-bottom: 1rem; }
+table { font-size: 0.9em; }
+table caption, figcaption { color: #405468; font-size: 0.9em; line-height: 1.5; }
+.quarto-figure { margin: 1.8rem 0 2.3rem; }
+.quarto-figure img { background: white; }
+pre { font-size: 0.81em; border: 1px solid #e0e7ec; }
+.callout { border-radius: 0.35rem; }
+math[display="block"] { overflow-x: auto; padding: 0.55rem 0; }
+@media print {
+  .quarto-figure, table { break-inside: avoid; }
+  body { font-size: 10pt; }
+}
+

@@ -1,0 +1,8 @@
+| Head | A1 mean absolute error | A2 mean absolute error | A2 − A1 |
+| --- | --- | --- | --- |
+| L0_H0 | 0.218282 | 0.266813 | 0.048531 |
+| L0_H5 | 0.641726 | 0.732711 | 0.0909847 |
+| L11_H0 | 1.37278 | 2.04367 | 0.670894 |
+| L11_H5 | 1.32627 | 1.18697 | -0.139295 |
+
+: Head-specific output error at T = 256 and r = 16, both caches compressed; each entry averages five held-out sequences. {#tbl-head-gaps}

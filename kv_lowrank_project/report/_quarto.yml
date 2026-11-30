@@ -1,0 +1,51 @@
+project:
+  type: default
+  output-dir: _output
+  render:
+    - report.qmd
+  pre-render:
+    - python3 prepare_report.py
+
+lang: en
+bibliography: references.bib
+link-citations: true
+number-sections: true
+toc: true
+toc-depth: 2
+fig-cap-location: bottom
+tbl-cap-location: bottom
+filters:
+  - keep-tables.lua
+execute:
+  enabled: false
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    embed-resources: true
+    html-math-method: mathml
+    code-copy: true
+    code-overflow: wrap
+    toc-location: left
+    smooth-scroll: true
+  pdf:
+    documentclass: scrartcl
+    pdf-engine: lualatex
+    papersize: letter
+    fontsize: 10pt
+    geometry:
+      - margin=0.85in
+    colorlinks: true
+    fig-pos: H
+    keep-tex: false
+    include-in-header:
+      text: |
+        \usepackage{float}
+        \usepackage{microtype}
+        \usepackage{fancyvrb}
+        \usepackage{needspace}
+        \fvset{fontsize=\scriptsize}
+        \setlength{\emergencystretch}{3em}
+        \floatplacement{figure}{htbp}
+

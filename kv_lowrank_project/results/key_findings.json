@@ -1,0 +1,320 @@
+{
+  "generated_at_utc": "2026-11-30T06:17:18.178602+00:00",
+  "tests_passed": 44,
+  "synthetic_rank16": [
+    {
+      "spectrum": "fast",
+      "k_rel_fro": 0.090717928214822,
+      "v_rel_fro": 0.0907179282148221,
+      "attn_abs_mean": 0.0011266280130534,
+      "attn_abs_max": 0.0134956179967345
+    },
+    {
+      "spectrum": "slow",
+      "k_rel_fro": 0.3605606716766864,
+      "v_rel_fro": 0.3605606716766863,
+      "attn_abs_mean": 0.0044775101043246,
+      "attn_abs_max": 0.0446786993333696
+    }
+  ],
+  "synthetic_outlier": [
+    {
+      "residual_distribution": "diffuse",
+      "v_rel_fro": 0.012499023551926,
+      "v_max_row": 0.1810318595915746,
+      "attn_abs_max": 0.0205208760515854
+    },
+    {
+      "residual_distribution": "outlier",
+      "v_rel_fro": 0.012499023551926,
+      "v_max_row": 1.0,
+      "attn_abs_max": 1.0
+    }
+  ],
+  "test_spectrum_energy_rank16": [
+    {
+      "layer_head": "L0_H0",
+      "cache": "K",
+      "cumulative_energy": 0.8469627272190106
+    },
+    {
+      "layer_head": "L0_H0",
+      "cache": "V",
+      "cumulative_energy": 0.7974743847184589
+    },
+    {
+      "layer_head": "L0_H5",
+      "cache": "K",
+      "cumulative_energy": 0.7050256270135884
+    },
+    {
+      "layer_head": "L0_H5",
+      "cache": "V",
+      "cumulative_energy": 0.7572533855494734
+    },
+    {
+      "layer_head": "L11_H0",
+      "cache": "K",
+      "cumulative_energy": 0.7839175372652567
+    },
+    {
+      "layer_head": "L11_H0",
+      "cache": "V",
+      "cumulative_energy": 0.8035537259535254
+    },
+    {
+      "layer_head": "L11_H5",
+      "cache": "K",
+      "cumulative_energy": 0.795240216920175
+    },
+    {
+      "layer_head": "L11_H5",
+      "cache": "V",
+      "cumulative_energy": 0.6193875685318749
+    }
+  ],
+  "test_spectrum_lengths": [
+    512
+  ],
+  "gpt2_T256_rank16_both": [
+    {
+      "algorithm": "A1",
+      "k_rel_fro": 0.43248618589024784,
+      "v_rel_fro": 0.47266274909138906,
+      "attn_abs_mean": 0.8897622335733736,
+      "attn_rel_mean": 0.44037069888648145
+    },
+    {
+      "algorithm": "A2",
+      "k_rel_fro": 0.5013398810601325,
+      "v_rel_fro": 0.5311921329276019,
+      "attn_abs_mean": 1.057540887144173,
+      "attn_rel_mean": 0.46131258094550975
+    }
+  ],
+  "gpt2_T256_rank16_head_gaps": [
+    {
+      "layer_head": "L0_H0",
+      "A1": 0.21828176165248273,
+      "A2": 0.26681281018434305,
+      "A2_minus_A1": 0.04853104853186033
+    },
+    {
+      "layer_head": "L0_H5",
+      "A1": 0.6417260535691396,
+      "A2": 0.7327107575726995,
+      "A2_minus_A1": 0.09098470400355996
+    },
+    {
+      "layer_head": "L11_H0",
+      "A1": 1.3727751439129006,
+      "A2": 2.0436687460984766,
+      "A2_minus_A1": 0.670893602185576
+    },
+    {
+      "layer_head": "L11_H5",
+      "A1": 1.3262659751589714,
+      "A2": 1.1869712347211716,
+      "A2_minus_A1": -0.13929474043779977
+    }
+  ],
+  "gpt2_T256_rank16_aggregate_gap": {
+    "A2_minus_A1_mean_absolute_error": 0.16777865357079935,
+    "A2_over_A1_mean_absolute_error": 1.1885657170421626
+  },
+  "gpt2_T256_rank16_sensitivity": [
+    {
+      "algorithm": "A1",
+      "mode": "K-only",
+      "attn_abs_mean": 0.675968694426657,
+      "attn_rel_mean": 0.33571047102713636
+    },
+    {
+      "algorithm": "A1",
+      "mode": "V-only",
+      "attn_abs_mean": 0.6060067723001403,
+      "attn_rel_mean": 0.3065093867390797
+    },
+    {
+      "algorithm": "A1",
+      "mode": "both",
+      "attn_abs_mean": 0.8897622335733736,
+      "attn_rel_mean": 0.44037069888648145
+    },
+    {
+      "algorithm": "A2",
+      "mode": "K-only",
+      "attn_abs_mean": 0.7014617739919558,
+      "attn_rel_mean": 0.3260925865785127
+    },
+    {
+      "algorithm": "A2",
+      "mode": "V-only",
+      "attn_abs_mean": 0.8381250787586512,
+      "attn_rel_mean": 0.3676292211535912
+    },
+    {
+      "algorithm": "A2",
+      "mode": "both",
+      "attn_abs_mean": 1.057540887144173,
+      "attn_rel_mean": 0.46131258094550975
+    }
+  ],
+  "gpt2_bound_audit": {
+    "steps_checked": 322560,
+    "violations": 0,
+    "mean_tightness": 0.07460364684489823,
+    "maximum_tightness": 1.0,
+    "first_token_v_only_cases": 360,
+    "first_token_v_only_tight_cases": 360
+  },
+  "cost_T256_rank16_N16_fp32": [
+    {
+      "algorithm": "A1",
+      "storage_ratio": 0.3125,
+      "stored_bytes_kv_per_sequence": 40960.0,
+      "compression_ms": 0.9890517103485764,
+      "compression_iqr_ms": 0.0427449704147875,
+      "online_total_ms": 1.4060729299671948,
+      "online_total_iqr_ms": 0.0290415773633867,
+      "baseline_attention_ms": 0.4103542305529117,
+      "attn_abs_mean": 0.8897619992494583
+    },
+    {
+      "algorithm": "A2",
+      "storage_ratio": 0.25390625,
+      "stored_bytes_kv_per_sequence": 33280.0,
+      "compression_ms": 0.0243227113969624,
+      "compression_iqr_ms": 0.0001666485331952,
+      "online_total_ms": 0.4482500371523201,
+      "online_total_iqr_ms": 0.007504946552217,
+      "baseline_attention_ms": 0.4103542305529117,
+      "attn_abs_mean": 1.0575410939753056
+    }
+  ],
+  "baseline_T256": {
+    "cases": 4,
+    "mean_of_case_medians_ms": 0.41035423055291176,
+    "mean_of_case_iqrs_ms": 0.011452939361333776
+  },
+  "matched_storage_T256_fp32": [
+    {
+      "served_sequences": 1.0,
+      "budget_fraction": 0.25,
+      "algorithm": "A1",
+      "rank": 12,
+      "storage_ratio": 0.234375,
+      "attn_abs_mean": 0.9851317085325718,
+      "online_total_ms": 1.4078854583203793
+    },
+    {
+      "served_sequences": 1.0,
+      "budget_fraction": 0.25,
+      "algorithm": "A2",
+      "rank": 12,
+      "storage_ratio": 0.234375,
+      "attn_abs_mean": 1.1494025692343712,
+      "online_total_ms": 0.444864563178271
+    },
+    {
+      "served_sequences": 1.0,
+      "budget_fraction": 0.5,
+      "algorithm": "A1",
+      "rank": 25,
+      "storage_ratio": 0.48828125,
+      "attn_abs_mean": 0.6925869271159172,
+      "online_total_ms": 1.439603918697685
+    },
+    {
+      "served_sequences": 1.0,
+      "budget_fraction": 0.5,
+      "algorithm": "A2",
+      "rank": 25,
+      "storage_ratio": 0.48828125,
+      "attn_abs_mean": 0.8719450242817401,
+      "online_total_ms": 0.4681980353780091
+    },
+    {
+      "served_sequences": 16.0,
+      "budget_fraction": 0.25,
+      "algorithm": "A1",
+      "rank": 12,
+      "storage_ratio": 0.234375,
+      "attn_abs_mean": 0.9851317085325718,
+      "online_total_ms": 1.4078854583203793
+    },
+    {
+      "served_sequences": 16.0,
+      "budget_fraction": 0.25,
+      "algorithm": "A2",
+      "rank": 15,
+      "storage_ratio": 0.238037109375,
+      "attn_abs_mean": 1.0691473096609116,
+      "online_total_ms": 0.4615419893525541
+    },
+    {
+      "served_sequences": 16.0,
+      "budget_fraction": 0.5,
+      "algorithm": "A1",
+      "rank": 25,
+      "storage_ratio": 0.48828125,
+      "attn_abs_mean": 0.6925869271159172,
+      "online_total_ms": 1.439603918697685
+    },
+    {
+      "served_sequences": 16.0,
+      "budget_fraction": 0.5,
+      "algorithm": "A2",
+      "rank": 31,
+      "storage_ratio": 0.491943359375,
+      "attn_abs_mean": 0.7318687364459038,
+      "online_total_ms": 0.4851769772358238
+    },
+    {
+      "served_sequences": "infinity",
+      "budget_fraction": 0.25,
+      "algorithm": "A1",
+      "rank": 12,
+      "storage_ratio": 0.234375,
+      "attn_abs_mean": 0.9851317085325718,
+      "online_total_ms": 1.4078854583203793
+    },
+    {
+      "served_sequences": "infinity",
+      "budget_fraction": 0.25,
+      "algorithm": "A2",
+      "rank": 16,
+      "storage_ratio": 0.25,
+      "attn_abs_mean": 1.0575410939753056,
+      "online_total_ms": 0.4482500371523201
+    },
+    {
+      "served_sequences": "infinity",
+      "budget_fraction": 0.5,
+      "algorithm": "A1",
+      "rank": 25,
+      "storage_ratio": 0.48828125,
+      "attn_abs_mean": 0.6925869271159172,
+      "online_total_ms": 1.439603918697685
+    },
+    {
+      "served_sequences": "infinity",
+      "budget_fraction": 0.5,
+      "algorithm": "A2",
+      "rank": 32,
+      "storage_ratio": 0.5,
+      "attn_abs_mean": 0.7041079968214035,
+      "online_total_ms": 0.4646250163204968
+    }
+  ],
+  "limitations": [
+    "Five held-out sequences and four selected heads from the same Austen corpus are a limited sample; disjoint calibration/test spans do not establish cross-domain generalization.",
+    "A1 uses the entire sequence as an offline oracle; A2 uses a fixed, reusable basis calibrated on separate sequences.",
+    "Eckart-Young optimality concerns cache Frobenius error, not attention-output error. A1 need not win on attention for every head.",
+    "No perplexity, generated-text quality, end-to-end generation latency, or decode throughput was measured.",
+    "Runtime reconstructs dense K/V before dense causal attention. It is not a compressed-attention kernel benchmark.",
+    "Memory ratios count K/V coefficients and bases only, excluding model weights and dense attention temporaries; fp16/fp32 byte conversions are analytical, not quantization tests.",
+    "Timing statistics average per-case medians and per-case IQRs; the reported IQR is not a pooled confidence interval.",
+    "Lengths are nested prefixes of the same held-out sequences, so length-specific cases are not independent samples."
+  ]
+}

@@ -1,0 +1,41 @@
+```python
+def causal_attention(Q: Tensor, K: Tensor, V: Tensor) -> Tensor:
+    """Compute softmax(q_t K[:t+1]^T / sqrt(d)) V[:t+1] for every t.
+
+    Vectorized dense attention uses a strict upper-triangle -infinity mask.
+    This implementation reconstructs caches before attention; it does not claim
+    a factorized attention kernel or compressed compute savings.
+    """
+    _compatible(Q, K, V)
+    T, d = Q.shape
+    logits = (Q @ K.mT) / math.sqrt(d)
+    future = torch.ones((T, T), dtype=torch.bool, device=Q.device).triu(1)
+    probabilities = torch.softmax(logits.masked_fill(future, -torch.inf), dim=-1)
+    return probabilities @ V
+```
+
+```python
+def attention_error_details(Q: Tensor, K: Tensor, V: Tensor, K_hat: Tensor, V_hat: Tensor) -> dict[str, Tensor]:
+    """Return per-step actual, bound, relative, and tightness tensors [T].
+
+    Bound(t) = max_{j<=t} ||V_j - Vhat_j||_2
+      + ||q_t||_2/sqrt(d) * max_{j<=t} ||K_j-Khat_j||_2
+        * max_{j<=t} ||Vhat_j||_2.
+    All maxima are prefix maxima, never full-sequence maxima. Ratios use zero
+    for 0/0 and infinity for positive/0, rather than hiding zero denominators.
+    """
+    _compatible(Q, K, V, K_hat, V_hat)
+    exact = causal_attention(Q, K, V)
+    approximate = causal_attention(Q, K_hat, V_hat)
+    actual = torch.linalg.vector_norm(exact - approximate, dim=1)
+    delta_k = torch.linalg.vector_norm(K - K_hat, dim=1).cummax(dim=0).values
+    delta_v = torch.linalg.vector_norm(V - V_hat, dim=1).cummax(dim=0).values
+    reconstructed_v = torch.linalg.vector_norm(V_hat, dim=1).cummax(dim=0).values
+    bound = delta_v + torch.linalg.vector_norm(Q, dim=1) / math.sqrt(Q.shape[1]) * delta_k * reconstructed_v
+    return {
+        "actual": actual,
+        "bound": bound,
+        "relative": _honest_ratio(actual, torch.linalg.vector_norm(exact, dim=1)),
+        "tightness": _honest_ratio(actual, bound),
+    }
+```

@@ -1,0 +1,13 @@
+| Setting | Synthetic study | Pretrained GPT-2 study |
+| --- | --- | --- |
+| Seed; CPU threads | 221; 1 | 221; 1 |
+| Head dimension | 64 | 64 |
+| Sequence length | 256 | 128, 256, 512 (nested prefixes) |
+| Main ranks | 4, 8, 16, 32, 48 | 8, 16, 32 |
+| Selected heads | Constructed single head | L0_H0, L0_H5, L11_H0, L11_H5 |
+| Data | Paired synthetic singular vectors | Pride and Prejudice; disjoint character spans |
+| Calibration / test sequences | Not applicable | 12 / 5, each 512 tokens |
+| Arithmetic | float64 | float64 for error/bound audit; float32 for cost study |
+| Timing protocol | Not timed | 3 warmups; 15 repeats; 1 sequence × 4 heads |
+
+: Experimental setup from cached metadata. Cost measurements use CPU, one thread; storage dtype conversions do not constitute quantization experiments. {#tbl-setup}

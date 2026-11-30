@@ -1,0 +1,6 @@
+| Method | Storage (%) | Storage (KiB) | Compression (ms) | Compression IQR | Online total (ms) | Online IQR |
+| --- | --- | --- | --- | --- | --- | --- |
+| A1 | 31.25 | 40 | 0.989052 | 0.042745 | 1.40607 | 0.0290416 |
+| A2 | 25.3906 | 32.5 | 0.0243227 | 0.000166649 | 0.44825 | 0.00750495 |
+
+: T = 256, r = 16, N = 16, fp32 accounting. Dense baseline attention = 0.410354 ms and dense K/V storage = 128 KiB. Times are means of four case medians; IQR columns are means of case IQRs, not pooled uncertainty. Online total includes compression, dense reconstruction, and dense causal attention; A2 offline calibration is excluded. {#tbl-runtime}

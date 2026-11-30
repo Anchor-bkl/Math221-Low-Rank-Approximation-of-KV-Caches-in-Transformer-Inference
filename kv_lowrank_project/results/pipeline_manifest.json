@@ -1,0 +1,166 @@
+{
+  "started_utc": "2026-11-30T06:16:39.458963+00:00",
+  "finished_utc": "2026-11-30T06:17:18.690335+00:00",
+  "duration_seconds": 39.2217710420955,
+  "status": "completed",
+  "python": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+  "project_root": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project",
+  "output_dir": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results",
+  "arguments": {
+    "seed": 221,
+    "threads": 1,
+    "text_source": "fallback",
+    "repeats": 15,
+    "warmups": 3,
+    "timing_sequences": 1,
+    "output_dir": "results",
+    "offline": true
+  },
+  "environment_overrides": {
+    "HF_HOME": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/data/hf_cache",
+    "MPLCONFIGDIR": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.mplconfig",
+    "XDG_CACHE_HOME": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.mplconfig",
+    "PYTHONUNBUFFERED": "1",
+    "TOKENIZERS_PARALLELISM": "false",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "BLIS_NUM_THREADS": "1"
+  },
+  "planned_phases": [
+    "01_sanity_before",
+    "02_synthetic",
+    "03_gpt2",
+    "04_sanity_after_extraction",
+    "05_cost",
+    "06_report"
+  ],
+  "phases": [
+    {
+      "name": "01_sanity_before",
+      "command": [
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_sanity.py"
+      ],
+      "cwd": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project",
+      "log": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/logs/01_sanity_before.log",
+      "started_utc": "2026-11-30T06:16:39.459505+00:00",
+      "status": "completed",
+      "finished_utc": "2026-11-30T06:16:42.379099+00:00",
+      "duration_seconds": 2.919353500008583,
+      "returncode": 0
+    },
+    {
+      "name": "02_synthetic",
+      "command": [
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+        "-m",
+        "src.exp1_synthetic",
+        "--seed",
+        "221",
+        "--threads",
+        "1",
+        "--output-dir",
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results"
+      ],
+      "cwd": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project",
+      "log": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/logs/02_synthetic.log",
+      "started_utc": "2026-11-30T06:16:42.379731+00:00",
+      "status": "completed",
+      "finished_utc": "2026-11-30T06:16:45.086492+00:00",
+      "duration_seconds": 2.7064631250686944,
+      "returncode": 0
+    },
+    {
+      "name": "03_gpt2",
+      "command": [
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+        "-m",
+        "src.exp2_gpt2",
+        "--seed",
+        "221",
+        "--threads",
+        "1",
+        "--output-dir",
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results",
+        "--text-source",
+        "fallback",
+        "--local-files-only"
+      ],
+      "cwd": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project",
+      "log": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/logs/03_gpt2.log",
+      "started_utc": "2026-11-30T06:16:45.087103+00:00",
+      "status": "completed",
+      "finished_utc": "2026-11-30T06:16:59.763097+00:00",
+      "duration_seconds": 14.669694500043988,
+      "returncode": 0
+    },
+    {
+      "name": "04_sanity_after_extraction",
+      "command": [
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_sanity.py"
+      ],
+      "cwd": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project",
+      "log": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/logs/04_sanity_after_extraction.log",
+      "started_utc": "2026-11-30T06:16:59.763856+00:00",
+      "status": "completed",
+      "finished_utc": "2026-11-30T06:17:01.957547+00:00",
+      "duration_seconds": 2.1927819999400526,
+      "returncode": 0
+    },
+    {
+      "name": "05_cost",
+      "command": [
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+        "-m",
+        "src.exp3_cost",
+        "--seed",
+        "221",
+        "--threads",
+        "1",
+        "--output-dir",
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results",
+        "--repeats",
+        "15",
+        "--warmups",
+        "3",
+        "--timing-sequences",
+        "1"
+      ],
+      "cwd": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project",
+      "log": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/logs/05_cost.log",
+      "started_utc": "2026-11-30T06:17:01.958167+00:00",
+      "status": "completed",
+      "finished_utc": "2026-11-30T06:17:17.074753+00:00",
+      "duration_seconds": 15.113912665983662,
+      "returncode": 0
+    },
+    {
+      "name": "06_report",
+      "command": [
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/.venv/bin/python",
+        "-m",
+        "src.report_results",
+        "--output-dir",
+        "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results"
+      ],
+      "cwd": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project",
+      "log": "/Users/xiaoxiaoyang/Math221/Final project/kv_lowrank_project/results/logs/06_report.log",
+      "started_utc": "2026-11-30T06:17:17.075534+00:00",
+      "status": "completed",
+      "finished_utc": "2026-11-30T06:17:18.689705+00:00",
+      "duration_seconds": 1.613582625053823,
+      "returncode": 0
+    }
+  ],
+  "returncode": 0
+}
